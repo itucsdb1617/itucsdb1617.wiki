@@ -1,4 +1,3 @@
 # Milestone 2
 ## Notifications page of Knitter
-
-![](https://scontent.xx.fbcdn.net/v/t35.0-12/14689074_10154599485228535_152398493_o.png?oh=4113c7a062a36f5bbe8ac8a5ee2e836b&oe=58081F22)
+![notifications](https://cloud.githubusercontent.com/assets/16908453/19704173/6a02475a-9b0f-11e6-9a7b-1d8c28678fd1.png)
