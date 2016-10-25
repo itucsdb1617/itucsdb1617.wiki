@@ -1,3 +1,3 @@
 # Milestone 2
 ## Delete Confirm Page of Knitter
-![](https://scontent.xx.fbcdn.net/v/t35.0-12/14799918_180824195699443_1963323142_o.png?oh=33d7fb56dff78a03fba21c88d3fce3f6&oe=58078227)
+![delete_page](https://cloud.githubusercontent.com/assets/16908453/19704160/5c847990-9b0f-11e6-8069-1a9ba1645a66.png)
