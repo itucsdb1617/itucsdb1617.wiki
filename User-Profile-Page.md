@@ -1,10 +1,10 @@
 # Milestone 2
 # Can Yılmaz Altıniğne
 ## User profile page of Knitter
-![user_profile_page_1](https://cloud.githubusercontent.com/assets/16908453/19704069/f704513a-9b0e-11e6-846d-a4a12f5a53a8.png)
+![knots](https://cloud.githubusercontent.com/assets/16434951/19705750/e8a4734c-9b16-11e6-9ba7-c12fb5748c3c.png)
 ### Simple User profile page with followings
-![user_profile_page_followings_1](https://cloud.githubusercontent.com/assets/16908453/19704084/047f73ee-9b0f-11e6-922f-8bdb7b1f317a.png)
+![following](https://cloud.githubusercontent.com/assets/16434951/19705753/eabcf24e-9b16-11e6-9784-489072afde31.png)
 ### Simple User profile page with followers
-![user_profile_page_followers_1](https://cloud.githubusercontent.com/assets/16908453/19704098/0ff84fac-9b0f-11e6-883f-50df00a7c0c5.png)
+![followers](https://cloud.githubusercontent.com/assets/16434951/19705755/ecb008d4-9b16-11e6-8263-c668cddbaab2.png)
 ### Simple User profile page with likes
-![user_profile_page_likes_1](https://cloud.githubusercontent.com/assets/16908453/19704109/2190898c-9b0f-11e6-8793-69674a67d86a.png)
+![likes](https://cloud.githubusercontent.com/assets/16434951/19705757/eef20598-9b16-11e6-8b19-d6720c3b79b9.png)
