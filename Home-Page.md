@@ -1,6 +1,6 @@
 # Milestone 2
 ## Home page of Knitter
-![home_page_ss](https://cloud.githubusercontent.com/assets/16908453/19702862/272f3d34-9b0a-11e6-90c7-f46dc1c51794.png)
+![home](https://cloud.githubusercontent.com/assets/16908453/19704173/6a02475a-9b0f-11e6-9a7b-1d8c28678fd1.png)
 
 
 
