@@ -2,8 +2,8 @@ On milestone 4, i was again responsible with notifications page. What i have don
 ## 1- Made Like and Reknot buttons active and working
 To do this i have binded them using form, post request. Example:
 
-<form action="{{ url_for('site.notifications_page') }}" method="POST">
-    <button class="btn dropdown-toggle" name="reknot" id="reknot" value="{{knot.knot_id}}" type="submit" style="background-color: #f5f8fa;">
+`<form action="{{ url_for('site.notifications_page') }}" method="POST">
+    <button class="btn dropdown-toggle" name="reknot" id="reknot" value="{{knot.knot_id}}" type="submit" style="background-color: #f5f8fa;">`
 
 
 2- Added SQL queries
