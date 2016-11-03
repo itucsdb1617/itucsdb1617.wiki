@@ -22,4 +22,7 @@ This function was the only thing worth to explain in my opinion, it joins user t
 * _handlers.notification.page()_
 * _notification.html_
 
-> I was a bit late to commit my work to github, so i when i get errors over and over i wasnt able to fix them on time. But the notifications page works just fine on my local database. edit: i tried to fix it , and after several fails lost my hope untill the next milestone.
+> I was a bit late to commit my work to github, so i when i get errors over and over i wasnt able to fix them on time. But the notifications page works just fine on my local database.
+
+
+> Final edit: my teammate tolga noticed that i was pushing the user object instead of user id to my function so that was the reason my page wasn't working because on my local i was directly passing an integer so i didn't notice. I hope this still counts even if it is a bit late. I inserted few knots and like_reknot relations for account name: saykolover , password: notsafe . All buttons are actively working now.
