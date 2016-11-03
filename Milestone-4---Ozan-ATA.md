@@ -1,4 +1,5 @@
-On milestone 4, i was again responsible with notifications page. What i have done is basicly:
+![](http://i.hizliresim.com/aXOWWz.png)
+# On milestone 4, i was again responsible with notifications page. What i have done is basicly:
 ## 1- Made Like and Reknot buttons active and working
 To do this i have binded them using form, post request. Example:
 
