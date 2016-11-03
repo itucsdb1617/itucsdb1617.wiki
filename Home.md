@@ -9,6 +9,5 @@ Welcome to the itucsdb1617 wiki!
 
 ***
 
-- Milestone 4: INSERT INTO USERS, DELETE FROM USERS, SELECT FROM USERS, UPDATE USERS in user.py file by Can Yılmaz Altıniğne
-
+- Milestone 4: [Things that are done by Can Yılmaz Altıniğne](https://github.com/itucsdb1617/itucsdb1617/wiki/Milestone-4:-Can-Altıniğne)
 
