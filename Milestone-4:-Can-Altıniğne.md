@@ -1,7 +1,10 @@
-I have added insert, delete, update and select operations for tuples in User Table and tuples in Users Names Table.
-Functions for these operations can be found in user.py
+## Milestone 4: Can Altıniğne
+I have written insert, delete, update and select operations for tuples in User Table and tuples in Users Names Table.
+<br />Functions for these operations can be found in user.py file.
+<br />I designed the sign up page, connection between login page and database, user profile page.
+<br />In handlers.py file, login_page, signup_page and user_profile_page functions are also written by me.
 
-Then I added select operation in login page which provides user to log in
+Select operation in login page which provides user to log in
 
 ```python
 @site.route('/', methods=['GET', 'POST'])
@@ -30,3 +33,82 @@ def login_page():
 
         return render_template('login_page.html', error=True, signedin=False)
 ```
+
+Let us do it step by step:
+<br /><br />
+1) In the login page we are trying to log in
+![1](https://cloud.githubusercontent.com/assets/16434951/19967890/3346c77e-a1e3-11e6-821c-c56f81f55f87.png)
+
+2) When we click the button select_user function returns -1 since there is no user like us. So we see the error message in red alert box.
+![2](https://cloud.githubusercontent.com/assets/16434951/19967896/3508df3e-a1e3-11e6-983d-95510cf2ccc5.png)
+
+3) Then we click the Click Here! link and it sends us to sign-up page.
+![3](https://cloud.githubusercontent.com/assets/16434951/19967900/37d689a0-a1e3-11e6-89d2-f867c4f836b5.png)
+
+4) When we enter the information after clicking the button, since select_user function returns -1, add_user function in else section works and our user is added to database and it sends us to login page
+```python
+@site.route('/signup', methods=['GET', 'POST'])
+def signup_page():
+    if request.method == 'GET':
+        return render_template('signup_page.html', signedin=False)
+    else:
+        if 'signup' in request.form:
+            user = UserDatabaseOPS.select_user(request.form['knittername'])
+
+            if user and user != -1:
+                if user.username == request.form['knittername']:
+                    return render_template('signup_page.html', samename=True)
+            else:
+                UserDatabaseOPS.add_user(request.form['knittername'], request.form['inputPassword'],
+                                         request.form['profile_pic'], request.form['cover_pic'],
+                                         request.form['inputEmail'])
+
+            return render_template('login_page.html', newly_signup=True, signedin=False)
+```
+
+5) Now login page welcomes us with a sweet message, we enter our username and password and login_page code in handlers.py works and since select_user returns our user it let us enter the profile page.
+![4](https://cloud.githubusercontent.com/assets/16434951/19967903/3b2b663e-a1e3-11e6-8c60-f0a93e76ef71.png)
+
+6) In login page we see that we have no cover image, profile image and real name of us on the left side of page. If we want to add this or change our current image addresses or real names we can click the refresh button below frame of profile picture
+![5](https://cloud.githubusercontent.com/assets/16434951/19967907/3d8c4fe2-a1e3-11e6-8a26-1fa1484876a1.png)
+
+7) After clicking that, a form appears and we can update our informations about images and real name.
+![6](https://cloud.githubusercontent.com/assets/16434951/19967908/3fd33086-a1e3-11e6-8270-4f96d3a9d916.png)
+
+8) After clicking the change info button the profile_page function in handlers.py works
+```python
+@site.route('/user_profile/<int:user_id>', methods=['GET', 'POST'])
+def user_profile_page(user_id):
+
+    if request.method == 'GET':
+        user = UserDatabaseOPS.select_user_with_id(user_id)
+        real_name = UserDatabaseOPS.select_user_name_surname(user.username)
+        return render_template('user_profile.html', signedin=True, user=user, real_name=real_name)
+    else:
+        if 'changeImage' in request.form:
+            user = UserDatabaseOPS.select_user_with_id(user_id)
+            user.profile_pic = request.form['imageURL']
+            my_name = request.form['my_name']
+            my_surname = request.form['my_surname']
+            user.cover_pic = request.form['coverURL']
+
+            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
+
+            if user_real_name == -1:
+                UserDatabaseOPS.add_real_name(user.username,my_name, my_surname)
+            else:
+                UserDatabaseOPS.update_real_name(user.username, my_name, my_surname)
+
+            UserDatabaseOPS.update_user(user.username, user.password,
+                                        user.profile_pic, user.cover_pic, user.mail_address)
+
+            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
+
+        return render_template('user_profile.html', signedin=True, user=user, real_name=user_real_name)
+```
+In this function our real name and surname is added to users_table if they do not exist, if exists users_name table updated. Also in User table our information is updated by update_user function with new cover and profile image addresses.
+
+9) Our updated page can be seen below.
+![7](https://cloud.githubusercontent.com/assets/16434951/19967911/42223cc4-a1e3-11e6-9672-053ce759c426.png)
+
+
