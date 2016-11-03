@@ -112,5 +112,11 @@ In this function our real name and surname is added to users_table if they do no
 ![7](https://cloud.githubusercontent.com/assets/16434951/19967911/42223cc4-a1e3-11e6-9672-053ce759c426.png)
 
 10) Also I added some part to provide user to delete its real name from users_table. In the form that we update our information I added a button to delete our real name if it exists in database.
+![21](https://cloud.githubusercontent.com/assets/16434951/19970669/bfb70f02-a1ed-11e6-8b24-b9929dbfe832.png)
+11) In the form click the red button
+![22](https://cloud.githubusercontent.com/assets/16434951/19970675/c3aaed90-a1ed-11e6-9517-74f61ea837e2.png)
+12) Voila our real name does not exist anymore
+![32](https://cloud.githubusercontent.com/assets/16434951/19970678/c69d8fc6-a1ed-11e6-97da-c306bcb56040.png)
+
 
 
