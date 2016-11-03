@@ -111,4 +111,6 @@ In this function our real name and surname is added to users_table if they do no
 9) Our updated page can be seen below.
 ![7](https://cloud.githubusercontent.com/assets/16434951/19967911/42223cc4-a1e3-11e6-9672-053ce759c426.png)
 
+10) Also I added some part to provide user to delete its real name from users_table. In the form that we update our information I added a button to delete our real name if it exists in database.
+
 
