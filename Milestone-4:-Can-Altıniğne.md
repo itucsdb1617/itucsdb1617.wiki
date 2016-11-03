@@ -38,13 +38,13 @@ def login_page():
 Let us do it step by step:
 <br /><br />
 1) In the login page we are trying to log in
-![1](https://cloud.githubusercontent.com/assets/16434951/19967890/3346c77e-a1e3-11e6-821c-c56f81f55f87.png)
+![1-2](https://cloud.githubusercontent.com/assets/16434951/19980974/10015030-a211-11e6-9121-fa9d0d5c0cc2.png)
 
 2) When we click the button select_user function returns -1 since there is no user like us. So we see the error message in red alert box.
-![2](https://cloud.githubusercontent.com/assets/16434951/19967896/3508df3e-a1e3-11e6-983d-95510cf2ccc5.png)
+![2-2](https://cloud.githubusercontent.com/assets/16434951/19980979/11bbae34-a211-11e6-9d02-7ab636c85b51.png)
 
 3) Then we click the Click Here! link and it sends us to sign-up page.
-![3](https://cloud.githubusercontent.com/assets/16434951/19967900/37d689a0-a1e3-11e6-89d2-f867c4f836b5.png)
+![3-2](https://cloud.githubusercontent.com/assets/16434951/19980988/14f2eebe-a211-11e6-860e-2b45b24abc99.png)
 
 4) When we enter the information after clicking the button, since select_user function returns -1, add_user function in else section works and our user is added to database and it sends us to login page
 ```python
@@ -68,13 +68,13 @@ def signup_page():
 ```
 
 5) Now login page welcomes us with a sweet message, we enter our username and password and login_page code in handlers.py works and since select_user returns our user it let us enter the profile page.
-![4](https://cloud.githubusercontent.com/assets/16434951/19967903/3b2b663e-a1e3-11e6-8c60-f0a93e76ef71.png)
+![4-3](https://cloud.githubusercontent.com/assets/16434951/19980993/17d055ea-a211-11e6-8985-abe7669651f3.png)
 
 6) In login page we see that we have no cover image, profile image and real name of us on the left side of page. If we want to add this or change our current image addresses or real names we can click the refresh button below frame of profile picture
-![5](https://cloud.githubusercontent.com/assets/16434951/19967907/3d8c4fe2-a1e3-11e6-8a26-1fa1484876a1.png)
+![5-2](https://cloud.githubusercontent.com/assets/16434951/19980996/1a69fce8-a211-11e6-81e5-5ab9d9e768df.png)
 
 7) After clicking that, a form appears and we can update our informations about images and real name.
-![6](https://cloud.githubusercontent.com/assets/16434951/19967908/3fd33086-a1e3-11e6-8270-4f96d3a9d916.png)
+![6-2](https://cloud.githubusercontent.com/assets/16434951/19980998/1cf7b7ca-a211-11e6-9294-c9dc94673c81.png)
 
 8) After clicking the change info button the profile_page function in handlers.py works
 ```python
@@ -110,7 +110,8 @@ def user_profile_page(user_id):
 In this function our real name and surname is added to users_table if they do not exist, if exists users_name table updated. Also in User table our information is updated by update_user function with new cover and profile image addresses.
 
 9) Our updated page can be seen below.
-![7](https://cloud.githubusercontent.com/assets/16434951/19967911/42223cc4-a1e3-11e6-9672-053ce759c426.png)
+![8](https://cloud.githubusercontent.com/assets/16434951/19981006/21562efa-a211-11e6-9064-6cf4d730f5ad.png)
+
 
 10) Also I added some part to provide user to delete its real name from users_table. In the form that we update our information I added a button to delete our real name if it exists in database.
 ![21](https://cloud.githubusercontent.com/assets/16434951/19970669/bfb70f02-a1ed-11e6-8b24-b9929dbfe832.png)
@@ -154,4 +155,3 @@ def user_profile_page(user_id):
 
         return render_template('user_profile.html', signedin=True, user=user, real_name=user_real_name)
 ```
-
