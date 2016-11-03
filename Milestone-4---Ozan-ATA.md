@@ -3,7 +3,9 @@ On milestone 4, i was again responsible with notifications page. What i have don
 To do this i have binded them using form, post request. Example:
 
 
-`<form action="{{ url_for('site.notifications_page') }}" method="POST">
+`
+
+<form action="{{ url_for('site.notifications_page') }}" method="POST">
 
     <button class="btn dropdown-toggle" name="reknot" id="reknot" value="{{knot.knot_id}}" type="submit" style="background-color: #f5f8fa;">
 
@@ -12,6 +14,7 @@ To do this i have binded them using form, post request. Example:
     </button>
 
 </form>
+
 `
 
 2- Added SQL queries
