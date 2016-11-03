@@ -1,4 +1,5 @@
-I have added insert, delete, update and select operations for tuples in User Table
+I have added insert, delete, update and select operations for tuples in User Table and tuples in Users Names Table.
+Functions for these operations can be found in user.py
 
 Then I added select operation in login page which provides user to log in
 
