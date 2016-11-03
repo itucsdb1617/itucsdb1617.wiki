@@ -3,6 +3,7 @@ I have written insert, delete, update and select operations for tuples in User T
 <br />Functions for these operations can be found in user.py file.
 <br />I designed the sign up page, connection between login page and database, user profile page.
 <br />In handlers.py file, login_page, signup_page and user_profile_page functions are also written by me.
+<br />You can see form connections in user_profile.html file
 
 Select operation in login page which provides user to log in
 
