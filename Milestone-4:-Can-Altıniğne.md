@@ -117,6 +117,40 @@ In this function our real name and surname is added to users_table if they do no
 ![22](https://cloud.githubusercontent.com/assets/16434951/19970675/c3aaed90-a1ed-11e6-9517-74f61ea837e2.png)
 12) Voila our real name does not exist anymore
 ![32](https://cloud.githubusercontent.com/assets/16434951/19970678/c69d8fc6-a1ed-11e6-97da-c306bcb56040.png)
+13) I can delete my real name by checking that if delete button is clicked in user_profile_page function in handlers.py. Checking the delete button is added to else section of this function.
+```python
+@site.route('/user_profile/<int:user_id>', methods=['GET', 'POST'])
+def user_profile_page(user_id):
 
+    if request.method == 'GET':
+        user = UserDatabaseOPS.select_user_with_id(user_id)
+        real_name = UserDatabaseOPS.select_user_name_surname(user.username)
+        return render_template('user_profile.html', signedin=True, user=user, real_name=real_name)
+    else:
+        if 'changeImage' in request.form:
+            user = UserDatabaseOPS.select_user_with_id(user_id)
+            user.profile_pic = request.form['imageURL']
+            my_name = request.form['my_name']
+            my_surname = request.form['my_surname']
+            user.cover_pic = request.form['coverURL']
 
+            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
+
+            if user_real_name == -1:
+                UserDatabaseOPS.add_real_name(user.username,my_name, my_surname)
+            else:
+                UserDatabaseOPS.update_real_name(user.username, my_name, my_surname)
+
+            UserDatabaseOPS.update_user(user.username, user.password,
+                                        user.profile_pic, user.cover_pic, user.mail_address)
+
+            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
+
+        if 'deleteReal' in request.form:
+            user = UserDatabaseOPS.select_user_with_id(user_id)
+            UserDatabaseOPS.delete_real_name(user.username)
+            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
+
+        return render_template('user_profile.html', signedin=True, user=user, real_name=user_real_name)
+```
 
