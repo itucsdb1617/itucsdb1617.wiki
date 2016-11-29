@@ -254,3 +254,6 @@ query = """SELECT s.SALE_ID, u.USERNAME, u.PROFILE_PIC, u.MAIL_ADDRESS, s.START_
 ```
 
 ## The values change by Javascript command when the select option changes. These type can be seen in knitter sales, user profile and sign up page
+
+## Also in the new sign up page both attributes from user and user_detail table is gathered and added to these tables
+<img width="1680" alt="screen shot 2016-11-29 at 21 17 47" src="https://cloud.githubusercontent.com/assets/16434951/20722879/56306394-b679-11e6-9aa9-817a37e06045.png">
