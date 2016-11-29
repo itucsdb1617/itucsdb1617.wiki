@@ -127,7 +127,7 @@ In the handlers.py file update_user_detail() works and change user's details and
 
 <img width="1680" alt="screen shot 2016-11-29 at 20 20 38" src="https://cloud.githubusercontent.com/assets/16434951/20721396/bba2911c-b673-11e6-97d4-92b774606029.png">
 
-We enter the item and sale information then the new item is added to item table and new sale is added to sale table
+We enter the item and sale information then the new item is added to item table and then new sale is added to sale table
 
 <img width="1680" alt="screen shot 2016-11-29 at 20 22 05" src="https://cloud.githubusercontent.com/assets/16434951/20721399/bbbdbaf0-b673-11e6-9f24-dbfd28c90b13.png">
 
@@ -217,4 +217,40 @@ query = """SELECT s.SALE_ID, u.USERNAME, u.PROFILE_PIC, u.MAIL_ADDRESS, s.START_
                                            AND i.ITEM_PRICE * c.CURRENCY_TO_TL < %s * (SELECT CURRENCY_TO_TL FROM CURRENCIES WHERE CURRENCY_NAME=%s)
                                            """
 
-'''
+```
+
+##In HTML files there are hidden inputs that keeps city_id, item_id, sale_id, currency_id. These inputs are sent to handlers.py file and in handlers.py file with respect to these values, the operations are made. These input values can change when the select option changes, an example is shown below
+
+```HTML
+
+<div class="form-group">
+                            <label for="city_select">Select a new city</label>
+                            <select class="form-control" id="city_select" name="city" required>
+                                {% for city in cities %}
+                                    {% if city.name == real_name.city and city.country == real_name.country %}
+                                        <option selected
+                                                value="{{ city.id }}">{{ city.name }}, {{ city.country }}</option>
+                                    {% else %}
+                                        <option value="{{ city.id }}">{{ city.name }}, {{ city.country }}</option>
+                                    {% endif %}
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="hidden" name="city_id" class="form-control" value="{{ my_city.id }}" id="city_id"/>
+                            </div>
+                        </div>
+
+```
+
+```javascript
+ $('#city_select').on('change', function () {
+            var selection = $(this).val();
+            $('#city_id').val(selection);
+        });
+```
+
+## The values change by Javascript command when the select option changes. These type can be seen in knitter sales, user profile and sign up page
