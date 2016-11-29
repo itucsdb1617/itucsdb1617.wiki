@@ -12,152 +12,209 @@ I have 6 tables,
 
 * I also create sales page for Knitter and this page contains sales, items, currencies and cities operations.
 
+* My tables are 
 
 ```python
-@site.route('/', methods=['GET', 'POST'])
-def login_page():
-    global current_user
-    global current_user_real_name
+# ----------- Can Altinigne - USERS TABLE ----------------------
 
-    current_user = None
+            query = """CREATE TABLE IF NOT EXISTS USERS (
+                                      USER_ID SERIAL PRIMARY KEY,
+                                      USERNAME varchar(20) UNIQUE NOT NULL,
+                                      USER_PASSWORD varchar(255) NOT NULL,
+                                      PROFILE_PIC varchar(255) NOT NULL,
+                                      COVER_PIC varchar(255) NOT NULL,
+                                      MAIL_ADDRESS varchar(50) NOT NULL,
+                                      REGISTER_DATE date NOT NULL
+                                    )"""
 
-    if request.method == 'GET':
-        return render_template('login_page.html', signedin=False)
-    else:
-        if 'Login' in request.form:
-            user = UserDatabaseOPS.select_user(request.form['knittername'])
+            # ----------- Can Altinigne - CITIES TABLE ----------------------
 
-            if user and user != -1:
+            query = """CREATE TABLE IF NOT EXISTS CITIES (
+                                                            CITY_ID SERIAL PRIMARY KEY,
+                                                            CITY_NAME varchar(50) NOT NULL,
+                                                            DISTANCE_TO_CENTER integer NOT NULL,
+                                                            COUNTRY varchar(3) NOT NULL
+                                                          )"""
 
-                if request.form['knotword'] == user.password:
-                    current_user = user
-                    real_names = UserDatabaseOPS.select_user_name_surname(user.username)
+            # ----------- Can Altinigne - CURRENCY TABLE ----------------------
 
-                    if real_names and real_names != -1:
-                        current_user_real_name = real_names
+            query = """CREATE TABLE IF NOT EXISTS CURRENCIES (
+                                                            CURRENCY_NAME varchar(3) PRIMARY KEY UNIQUE NOT NULL,
+                                                            CURRENCY_TO_TL numeric(10,2) NOT NULL,
+                                                            LAST_UPDATE date
+                                                                              )"""
 
-                    return redirect('user_profile')
+            # ----------- Can Altinigne - ITEMS TABLE ----------------------
 
-        return render_template('login_page.html', error=True, signedin=False)
+            query = """CREATE TABLE IF NOT EXISTS ITEMS (
+                                                        ITEM_ID SERIAL PRIMARY KEY UNIQUE NOT NULL,
+                                                        ITEM_NAME varchar(50) NOT NULL,
+                                                        ITEM_PICTURE varchar(255) NOT NULL,
+                                                        ITEM_PRICE numeric(10,2) NOT NULL,
+                                                        ITEM_DESCRIPTION text,
+                                                        ITEM_CURRENCY varchar(3) REFERENCES CURRENCIES(CURRENCY_NAME)
+                                                                      )"""
+
+            # ----------- Can Altinigne - SALES TABLE ----------------------
+
+            query = """CREATE TABLE IF NOT EXISTS SALES (
+                                                  SALE_ID SERIAL PRIMARY KEY,
+                                                  SELLER_ID INTEGER REFERENCES USERS(USER_ID) ON DELETE CASCADE,
+                                                  ITEM_ID INTEGER REFERENCES ITEMS(ITEM_ID) ON DELETE CASCADE,
+                                                  CITY_ID INTEGER REFERENCES CITIES(CITY_ID) ON DELETE CASCADE ON UPDATE CASCADE,
+                                                  START_DATE date NOT NULL,
+                                                  END_DATE date NOT NULL
+                                                )"""
+
+            # ----------- Can Altinigne - USER_DETAIL TABLE ----------------------
+
+            query = """CREATE TABLE IF NOT EXISTS USER_DETAIL (
+                                                  USERNAME varchar(20) REFERENCES USERS(USERNAME) ON DELETE CASCADE ON UPDATE CASCADE,
+                                                  U_NAME varchar(30) NOT NULL,
+                                                  U_SURNAME varchar(30) NOT NULL,
+                                                  CITY_ID INTEGER REFERENCES CITIES(CITY_ID)
+                                                )"""
 ```
 
-Let us do it step by step:
-<br /><br />
-1) In the login page we are trying to log in
-![1-2](https://cloud.githubusercontent.com/assets/16434951/19980974/10015030-a211-11e6-9121-fa9d0d5c0cc2.png)
+In the profile page when we show out details on page we use select_user_detail function in handlers.py
+this function user details and city details which is user_detail table is connected to.
 
-2) When we click the button select_user function returns -1 since there is no user like us. So we see the error message in red alert box.
-![2-2](https://cloud.githubusercontent.com/assets/16434951/19980979/11bbae34-a211-11e6-9d02-7ab636c85b51.png)
-
-3) Then we click the Click Here! link and it sends us to sign-up page.
-![3-2](https://cloud.githubusercontent.com/assets/16434951/19980988/14f2eebe-a211-11e6-860e-2b45b24abc99.png)
-
-4) When we enter the information after clicking the button, since select_user function returns -1, add_user function in else section works and our user is added to database and it sends us to login page
 ```python
-@site.route('/signup', methods=['GET', 'POST'])
-def signup_page():
-    if request.method == 'GET':
-        return render_template('signup_page.html', signedin=False)
-    else:
-        if 'signup' in request.form:
-            user = UserDatabaseOPS.select_user(request.form['knittername'])
+@classmethod
+    def select_user_detail(cls, username):
+        with dbapi2.connect(database.config) as connection:
+            cursor = connection.cursor()
 
-            if user and user != -1:
-                if user.username == request.form['knittername']:
-                    return render_template('signup_page.html', samename=True)
+            # ----------- Can Altinigne - USERS TABLE ----------------------
+
+            query = """SELECT USER_DETAIL.*, CITIES.CITY_NAME, CITIES.COUNTRY FROM USER_DETAIL
+                       INNER JOIN USERS ON USERS.USERNAME=USER_DETAIL.USERNAME
+                       INNER JOIN CITIES ON CITIES.CITY_ID=USER_DETAIL.CITY_ID
+                       WHERE USER_DETAIL.USERNAME=%s"""
+            user_data = 0
+
+            try:
+                cursor.execute(query, (username,))
+                user_data = cursor.fetchone()
+            except dbapi2.Error:
+                connection.rollback()
             else:
-                UserDatabaseOPS.add_user(request.form['knittername'], request.form['inputPassword'],
-                                         request.form['profile_pic'], request.form['cover_pic'],
-                                         request.form['inputEmail'])
+                connection.commit()
 
-            return render_template('login_page.html', newly_signup=True, signedin=False)
-```
+            cursor.close()
 
-5) Now login page welcomes us with a sweet message, we enter our username and password and login_page code in handlers.py works and since select_user returns our user it let us enter the profile page.
-![4-3](https://cloud.githubusercontent.com/assets/16434951/19980993/17d055ea-a211-11e6-8985-abe7669651f3.png)
-
-6) In login page we see that we have no cover image, profile image and real name of us on the left side of page. If we want to add this or change our current image addresses or real names we can click the refresh button below frame of profile picture
-![5-2](https://cloud.githubusercontent.com/assets/16434951/19980996/1a69fce8-a211-11e6-81e5-5ab9d9e768df.png)
-
-7) After clicking that, a form appears and we can update our informations about images and real name.
-![6-2](https://cloud.githubusercontent.com/assets/16434951/19980998/1cf7b7ca-a211-11e6-9294-c9dc94673c81.png)
-
-8) After clicking the change info button the profile_page function in handlers.py works
-```python
-@site.route('/user_profile/<int:user_id>', methods=['GET', 'POST'])
-def user_profile_page(user_id):
-
-    if request.method == 'GET':
-        user = UserDatabaseOPS.select_user_with_id(user_id)
-        real_name = UserDatabaseOPS.select_user_name_surname(user.username)
-        return render_template('user_profile.html', signedin=True, user=user, real_name=real_name)
-    else:
-        if 'changeImage' in request.form:
-            user = UserDatabaseOPS.select_user_with_id(user_id)
-            user.profile_pic = request.form['imageURL']
-            my_name = request.form['my_name']
-            my_surname = request.form['my_surname']
-            user.cover_pic = request.form['coverURL']
-
-            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
-
-            if user_real_name == -1:
-                UserDatabaseOPS.add_real_name(user.username,my_name, my_surname)
+            if user_data and user_data != 0:
+                return UserDetails(username=user_data[0], name=user_data[1], surname=user_data[2],
+                                   city=user_data[4], country=user_data[5])
             else:
-                UserDatabaseOPS.update_real_name(user.username, my_name, my_surname)
-
-            UserDatabaseOPS.update_user(user.username, user.password,
-                                        user.profile_pic, user.cover_pic, user.mail_address)
-
-            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
-
-        return render_template('user_profile.html', signedin=True, user=user, real_name=user_real_name)
+                return -1
 ```
-In this function our real name and surname is added to users_table if they do not exist, if exists users_name table updated. Also in User table our information is updated by update_user function with new cover and profile image addresses.
+By gathering this information we can update our details in profile page.
 
-9) Our updated page can be seen below.
-![8](https://cloud.githubusercontent.com/assets/16434951/19981006/21562efa-a211-11e6-9064-6cf4d730f5ad.png)
+<img width="1680" alt="screen shot 2016-11-29 at 20 14 14" src="https://cloud.githubusercontent.com/assets/16434951/20721394/bba26bd8-b673-11e6-8f3d-4f8af3c8b643.png">
 
+We can select our new city
 
-10) Also I added some part to provide user to delete its real name from users_table. In the form that we update our information I added a button to delete our real name if it exists in database.
-![21](https://cloud.githubusercontent.com/assets/16434951/19970669/bfb70f02-a1ed-11e6-8b24-b9929dbfe832.png)
-11) In the form click the red button
-![22](https://cloud.githubusercontent.com/assets/16434951/19970675/c3aaed90-a1ed-11e6-9517-74f61ea837e2.png)
-12) Voila our real name does not exist anymore
-![32](https://cloud.githubusercontent.com/assets/16434951/19970678/c69d8fc6-a1ed-11e6-97da-c306bcb56040.png)
-13) I can delete my real name by checking that if delete button is clicked in user_profile_page function in handlers.py. Checking the delete button is added to else section of this function.
+<img width="1680" alt="screen shot 2016-11-29 at 20 15 42" src="https://cloud.githubusercontent.com/assets/16434951/20721397/bba337e8-b673-11e6-8eaa-061e55ea5096.png">
+
+And our user_detail table have changed with respect to city_id in cities table
+
+<img width="1680" alt="screen shot 2016-11-29 at 20 15 53" src="https://cloud.githubusercontent.com/assets/16434951/20721393/bba24d88-b673-11e6-8b1b-dad678abc75a.png">
+
+In the handlers.py file update_user_detail() works and change user's details and city_id
+
+##In the Knitter Sales page we can add new items by pressing Add new Item button
+
+<img width="1680" alt="screen shot 2016-11-29 at 20 20 38" src="https://cloud.githubusercontent.com/assets/16434951/20721396/bba2911c-b673-11e6-97d4-92b774606029.png">
+
+We enter the item and sale information then the new item is added to item table and new sale is added to sale table
+
+<img width="1680" alt="screen shot 2016-11-29 at 20 22 05" src="https://cloud.githubusercontent.com/assets/16434951/20721399/bbbdbaf0-b673-11e6-9f24-dbfd28c90b13.png">
+
+Our new item can be seen in middle column
+<img width="1680" alt="screen shot 2016-11-29 at 20 22 18" src="https://cloud.githubusercontent.com/assets/16434951/20721400/bbbe72a6-b673-11e6-8ef2-9047cc4450e1.png">
+
+##From right bar we can search items with variety
+<img width="1680" alt="screen shot 2016-11-29 at 20 44 08" src="https://cloud.githubusercontent.com/assets/16434951/20721748/f42cea0e-b674-11e6-8860-d9ff6c7da4d2.png">
+
+##First search with a username and gather that user's items
+<img width="1680" alt="screen shot 2016-11-29 at 20 44 22" src="https://cloud.githubusercontent.com/assets/16434951/20721752/f45bfb28-b674-11e6-897a-805dac2b3bf9.png">
+
+##We saw his items in middle column
+<img width="1680" alt="screen shot 2016-11-29 at 20 44 27" src="https://cloud.githubusercontent.com/assets/16434951/20721749/f45a28d4-b674-11e6-944a-9e99131eaee2.png">
+
+##We can search the closest items
+<img width="1680" alt="screen shot 2016-11-29 at 20 44 32" src="https://cloud.githubusercontent.com/assets/16434951/20721750/f45a63f8-b674-11e6-87be-139d4ae42a6a.png">
+<img width="1680" alt="screen shot 2016-11-29 at 20 44 38" src="https://cloud.githubusercontent.com/assets/16434951/20721753/f45e76d2-b674-11e6-8597-0a5c618f91bd.png">
+
+##We can search by item's price
+<img width="1680" alt="screen shot 2016-11-29 at 20 45 04" src="https://cloud.githubusercontent.com/assets/16434951/20721757/f7266532-b674-11e6-8e9e-2abecb2dc088.png">
+<img width="1680" alt="screen shot 2016-11-29 at 20 45 07" src="https://cloud.githubusercontent.com/assets/16434951/20721762/f728e78a-b674-11e6-8ba1-96fe570747a0.png">
+
+##We can search by place
+<img width="1680" alt="screen shot 2016-11-29 at 20 45 14" src="https://cloud.githubusercontent.com/assets/16434951/20721761/f7283d1c-b674-11e6-8890-6200a8f3edfb.png">
+<img width="1680" alt="screen shot 2016-11-29 at 20 45 18" src="https://cloud.githubusercontent.com/assets/16434951/20721759/f7275460-b674-11e6-9ef9-c253a71b0554.png">
+
+##And we can search the closest items to us (use distance_to_center)
+<img width="1680" alt="screen shot 2016-11-29 at 20 45 24" src="https://cloud.githubusercontent.com/assets/16434951/20721760/f7277882-b674-11e6-88bb-ccc342af22bb.png">
+
+##We can delete our items also
+<img width="1680" alt="screen shot 2016-11-29 at 20 52 47" src="https://cloud.githubusercontent.com/assets/16434951/20721956/d5dd5cf4-b675-11e6-84fd-e18059187ba4.png">
+<img width="1680" alt="screen shot 2016-11-29 at 20 52 51" src="https://cloud.githubusercontent.com/assets/16434951/20721957/d5dff180-b675-11e6-873a-52cd8bffafea.png">
+
+##In functions in sales.py file these queries work for search operations
 ```python
-@site.route('/user_profile/<int:user_id>', methods=['GET', 'POST'])
-def user_profile_page(user_id):
+query = """SELECT s.SALE_ID, u.USERNAME, u.PROFILE_PIC, u.MAIL_ADDRESS, s.START_DATE, s.END_DATE, i.*, CITIES.CITY_NAME, CITIES.COUNTRY
+                       FROM USERS AS u
+                       INNER JOIN SALES AS s ON s.SELLER_ID=u.USER_ID
+                       INNER JOIN ITEMS AS i ON s.ITEM_ID=i.ITEM_ID
+                       INNER JOIN CURRENCIES AS c ON i.ITEM_CURRENCY=c.CURRENCY_NAME
+                       INNER JOIN CITIES ON s.CITY_ID=CITIES.CITY_ID
+                       WHERE u.USERNAME=%s"""
 
-    if request.method == 'GET':
-        user = UserDatabaseOPS.select_user_with_id(user_id)
-        real_name = UserDatabaseOPS.select_user_name_surname(user.username)
-        return render_template('user_profile.html', signedin=True, user=user, real_name=real_name)
-    else:
-        if 'changeImage' in request.form:
-            user = UserDatabaseOPS.select_user_with_id(user_id)
-            user.profile_pic = request.form['imageURL']
-            my_name = request.form['my_name']
-            my_surname = request.form['my_surname']
-            user.cover_pic = request.form['coverURL']
+            query = """SELECT s.SALE_ID, u.USERNAME, u.PROFILE_PIC, u.MAIL_ADDRESS, s.START_DATE, s.END_DATE, i.*, CITIES.CITY_NAME, CITIES.COUNTRY FROM USERS AS u
+                           INNER JOIN SALES AS s ON s.SELLER_ID=u.USER_ID
+                           INNER JOIN ITEMS AS i ON s.ITEM_ID=i.ITEM_ID
+                           INNER JOIN CURRENCIES AS c ON i.ITEM_CURRENCY=c.CURRENCY_NAME
+                           INNER JOIN CITIES ON s.CITY_ID=CITIES.CITY_ID
+                           WHERE u.USERNAME<>%s
+                           ORDER BY current_date-s.START_DATE
+                           LIMIT 10"""
 
-            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
+            query = """SELECT s.SALE_ID, u.USERNAME, u.PROFILE_PIC, u.MAIL_ADDRESS, s.START_DATE, s.END_DATE, i.*, CITIES.CITY_NAME, CITIES.COUNTRY FROM USERS AS u
+                               INNER JOIN SALES AS s ON s.SELLER_ID=u.USER_ID
+                               INNER JOIN ITEMS AS i ON s.ITEM_ID=i.ITEM_ID
+                               INNER JOIN CURRENCIES AS c ON i.ITEM_CURRENCY=c.CURRENCY_NAME
+                               INNER JOIN CITIES ON s.CITY_ID=CITIES.CITY_ID
+                               WHERE c.CURRENCIES=%s AND u.USERNAME<>%s
+                               """
 
-            if user_real_name == -1:
-                UserDatabaseOPS.add_real_name(user.username,my_name, my_surname)
-            else:
-                UserDatabaseOPS.update_real_name(user.username, my_name, my_surname)
+            query = """SELECT s.SALE_ID, u.USERNAME, u.PROFILE_PIC, u.MAIL_ADDRESS, s.START_DATE, s.END_DATE, i.*, CITIES.CITY_NAME, CITIES.COUNTRY FROM USERS AS u
+                                   INNER JOIN SALES AS s ON s.SELLER_ID=u.USER_ID
+                                   INNER JOIN ITEMS AS i ON s.ITEM_ID=i.ITEM_ID
+                                   INNER JOIN CURRENCIES AS c ON i.ITEM_CURRENCY=c.CURRENCY_NAME
+                                   INNER JOIN CITIES ON s.CITY_ID=CITIES.CITY_ID
+                                   WHERE CITIES.CITY_ID=%s
+                                   """
 
-            UserDatabaseOPS.update_user(user.username, user.password,
-                                        user.profile_pic, user.cover_pic, user.mail_address)
+            query = """SELECT s.SALE_ID, u.USERNAME, u.PROFILE_PIC, u.MAIL_ADDRESS, s.START_DATE, s.END_DATE, i.*, CITIES.CITY_NAME, CITIES.COUNTRY FROM USERS AS u
+                                       INNER JOIN SALES AS s ON s.SELLER_ID=u.USER_ID
+                                       INNER JOIN ITEMS AS i ON s.ITEM_ID=i.ITEM_ID
+                                       INNER JOIN CURRENCIES AS c ON i.ITEM_CURRENCY=c.CURRENCY_NAME
+                                       INNER JOIN CITIES ON s.CITY_ID=CITIES.CITY_ID
+                                       WHERE u.USERNAME<>%s
+                                       ORDER BY
+                                       abs((SELECT DISTANCE_TO_CENTER FROM CITIES WHERE CITY_ID=%s)- CITIES.DISTANCE_TO_CENTER)
+                                       LIMIT 10
+                                       """
 
-            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
+            query = """SELECT s.SALE_ID, u.USERNAME, u.PROFILE_PIC, u.MAIL_ADDRESS, s.START_DATE, s.END_DATE, i.*, CITIES.CITY_NAME, CITIES.COUNTRY FROM USERS AS u
+                                           INNER JOIN SALES AS s ON s.SELLER_ID=u.USER_ID
+                                           INNER JOIN ITEMS AS i ON s.ITEM_ID=i.ITEM_ID
+                                           INNER JOIN CURRENCIES AS c ON i.ITEM_CURRENCY=c.CURRENCY_NAME
+                                           INNER JOIN CITIES ON s.CITY_ID=CITIES.CITY_ID
+                                           WHERE u.USERNAME<>%s
+                                           AND i.ITEM_PRICE * c.CURRENCY_TO_TL < %s * (SELECT CURRENCY_TO_TL FROM CURRENCIES WHERE CURRENCY_NAME=%s)
+                                           """
 
-        if 'deleteReal' in request.form:
-            user = UserDatabaseOPS.select_user_with_id(user_id)
-            UserDatabaseOPS.delete_real_name(user.username)
-            user_real_name = UserDatabaseOPS.select_user_name_surname(user.username)
-
-        return render_template('user_profile.html', signedin=True, user=user, real_name=user_real_name)
-```
+'''
